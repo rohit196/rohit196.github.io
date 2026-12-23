@@ -1,11 +1,14 @@
 ---
 permalink: /404.html
-title: "Page not found"
+title: "0 rows returned"
 layout: portfolio-page
 description: "This page could not be found. Return to Rohit Karmudi's portfolio to explore projects, articles and books."
 noindex: true
 sitemap: false
 ---
 
-<p>The page may have moved, or the address may be incorrect.</p>
-<p><a href="{{ '/' | relative_url }}">Return to the homepage</a>, browse the <a href="{{ '/blog/' | relative_url }}">Blog</a>, or explore <a href="{{ '/books/' | relative_url }}">Books</a>.</p>
+<pre><code>sql&gt; SELECT * FROM pages WHERE path = '/this-page';
+-- 0 rows returned (0.2ms)</code></pre>
+
+<p>The page you’re looking for may have moved, or the address might be mistyped.</p>
+<p><a href="{{ '/' | relative_url }}">Return to Index</a>, browse <a href="{{ '/blog/' | relative_url }}">Writing</a>, or explore the <a href="{{ '/books/' | relative_url }}">Bookshelf</a>.</p>

@@ -2,82 +2,234 @@
 layout: portfolio-base
 ---
 
-<section class="hero" aria-labelledby="hero-heading">
-        <div class="hero-copy">
-          <p class="eyebrow">{{ page.hero.role | escape }}</p>
-          <h1 id="hero-heading">{{ page.hero.heading | escape }}<br><span>{{ page.hero.emphasis | escape }}</span></h1>
-          <p class="hero-introduction">{{ page.hero.introduction | escape }}</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="{{ '/assets/files/Rohit-Karmudi-Resume.pdf' | relative_url }}" download="Rohit-Karmudi-Resume.pdf" type="application/pdf">Download résumé (PDF) <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
-          </div>
-          <p class="location"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 8.2c0 4.2-5.5 8.2-5.5 8.2s-5.5-4-5.5-8.2a5.5 5.5 0 1 1 11 0Z"/><circle cx="10" cy="8" r="1.8"/></svg>{{ page.hero.location | escape }}</p>
-          <nav class="hero-explore" aria-label="Explore the portfolio">
-            <a href="{{ '/about/' | relative_url }}">About Rohit</a>
-            <a href="{{ '/blog/' | relative_url }}">Data analysis articles</a>
-            <a href="{{ '/books/' | relative_url }}">Books &amp; reading notes</a>
-          </nav>
-        </div>
-        <aside class="toolkit" aria-labelledby="toolkit-title">
-          <div class="toolkit-heading"><span class="small-label" id="toolkit-title">A practical toolkit</span></div>
-          {% for tool in page.toolkit %}
-            <div class="toolkit-row">
-              <h2>{{ tool.name | escape }}</h2>
-              {% if tool.detail %}<p>{{ tool.detail | escape }}</p>{% endif %}
-              {% if tool.targets %}<p><strong>Learning targets</strong> · {{ tool.targets | escape }}</p>{% endif %}
-              {% if tool.link %}<a class="toolkit-link" href="{{ tool.link | escape }}">{{ tool.link_label | escape }}</a>{% endif %}
-            </div>
-          {% endfor %}
-        </aside>
-      </section>
+{% assign default_lens = page.lenses | first %}
+{% assign projects = site.projects | sort: 'order' %}
 
-      <section class="projects-section" id="selected-projects" aria-labelledby="projects-heading">
-        <div class="section-heading">
-          <div><p class="eyebrow">Selected work</p><h2 id="projects-heading">Python &amp; data analytics projects</h2></div>
-          <a class="text-link section-link" href="https://github.com/rohit196">View GitHub <span aria-hidden="true">↗</span></a>
+<div class="home-stack">
+  <!-- Hero + 3-Lens Spring-Physics Constellation Stage -->
+  <section class="hero-stage" aria-labelledby="lens-headline">
+    <div class="meta-bar">
+      <div class="meta-coords">
+        <span>{{ page.coordinates | escape }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ page.city | escape }}</span>
+        <span aria-hidden="true">·</span>
+        <span id="toronto-clock" class="clock-readout">--:-- EST</span>
+      </div>
+      <span class="meta-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Toronto, Canada</span>
+      </span>
+    </div>
+
+    <div class="stage-card">
+      <div class="stage-canvas-wrap">
+        <canvas id="constellation-canvas" aria-label="Interactive particle visualization that morphs across Analyst, Builder, and Philosopher perspectives"></canvas>
+      </div>
+
+      <div class="stage-body">
+        <div class="stage-controls">
+          <div class="lens-tabs" role="tablist" aria-label="Perspective lenses">
+            {% for lens in page.lenses %}
+              <button
+                type="button"
+                role="tab"
+                class="lens-btn{% if forloop.first %} is-active{% endif %}"
+                data-lens="{{ lens.key | escape }}"
+                data-stack="{{ lens.stack | escape }}"
+                data-headline="{{ lens.headline | escape }}"
+                data-bio="{{ lens.bio | escape }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+                {{ lens.label | escape }}
+              </button>
+            {% endfor %}
+          </div>
+          <span id="lens-stack" class="lens-stack">{{ default_lens.stack | escape }}</span>
         </div>
-        <div class="project-grid">
-          {% assign projects = site.projects | sort: 'order' %}
-          {% for project in projects %}
-            <article class="project-card" id="{{ project.slug | escape }}">
-              <div class="project-art project-art-{{ project.visual }}" aria-hidden="true">
+
+        <div class="hero-copy">
+          <h1 id="lens-headline" class="hero-title">{{ default_lens.headline | escape }}</h1>
+          <p id="lens-bio" class="hero-bio">{{ default_lens.bio | escape }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Work + Interactive SQL Filter Bar -->
+  <section class="home-section" id="selected-projects" aria-labelledby="projects-heading">
+    <div class="section-bar">
+      <h2 id="projects-heading">Selected Work</h2>
+      <span id="sql-meta" class="section-meta">{{ projects.size }} {% if projects.size == 1 %}row{% else %}rows{% endif %} · 0.4ms</span>
+    </div>
+
+    <div class="sql-bar" data-sql-bar>
+      <div class="sql-query">
+        <span class="sql-prompt" aria-hidden="true">sql&gt;</span>
+        <span class="sql-text">SELECT * FROM work WHERE tag =</span>
+        <span id="sql-query-tag" class="sql-tag-val">'all'</span>
+        <span class="sql-text">;</span>
+      </div>
+      <div class="sql-pills" role="group" aria-label="Filter projects by tag">
+        <button type="button" class="sql-pill is-active" data-sql-tag="all">all</button>
+        <button type="button" class="sql-pill" data-sql-tag="python">python</button>
+        <button type="button" class="sql-pill" data-sql-tag="nlp">nlp</button>
+        <button type="button" class="sql-pill" data-sql-tag="sql">sql</button>
+        <button type="button" class="sql-pill" data-sql-tag="automation">automation</button>
+      </div>
+    </div>
+
+    <div id="project-list" class="focus-list">
+      {% for project in projects %}
+        {% assign tag_blob = project.tools | join: ' ' | append: ' ' | append: project.category | append: ' ' | append: project.title | downcase %}
+        {% assign filter_tags = '' %}
+        {% if tag_blob contains 'python' %}{% assign filter_tags = filter_tags | append: ' python' %}{% endif %}
+        {% if tag_blob contains 'nltk' or tag_blob contains 'sentiment' or tag_blob contains 'text' %}{% assign filter_tags = filter_tags | append: ' nlp' %}{% endif %}
+        {% if tag_blob contains 'sql' or tag_blob contains 'duckdb' %}{% assign filter_tags = filter_tags | append: ' sql' %}{% endif %}
+        {% if tag_blob contains 'automation' or tag_blob contains 'docx' %}{% assign filter_tags = filter_tags | append: ' automation' %}{% endif %}
+
+        <article class="work-row" id="{{ project.slug | escape }}" data-project-row data-tags="{{ filter_tags | strip }}">
+          <div class="work-row-main">
+            <div class="work-icon" aria-hidden="true">
+              {% if project.visual == 'sentiment' %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 18h16"/><path d="M6 14l4-5 4 3 4-6"/><circle cx="10" cy="9" r="1.2" fill="currentColor"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/></svg>
+              {% elsif project.visual == 'sql' %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6"/></svg>
+              {% else %}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="4" width="7" height="10" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="1.5"/><path d="M11 9h4v1"/></svg>
+              {% endif %}
+            </div>
+
+            <div class="work-content">
+              <div class="work-title-line">
+                <h3><a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a></h3>
+                {% if project.category %}<span class="work-badge">{{ project.category | escape }}</span>{% endif %}
+              </div>
+              <p class="work-desc">{{ project.description | escape }}</p>
+              <div class="work-actions">
+                <span class="work-tools">{{ project.tools | join: ' · ' | escape }}</span>
                 {% if project.visual == 'sentiment' %}
-                  <div class="sentiment-visual">
-                    <span class="analysis-token token-one">VADER</span>
-                    <span class="analysis-token token-two">TextBlob</span>
-                  </div>
-                {% else %}
-                  <div class="document-visual">
-                    <div class="file-sheet file-source"><span>CSV</span><i></i><i></i><i></i></div>
-                    <span class="file-arrow">→</span>
-                    <div class="file-sheet file-output"><span>DOCX</span><i></i><i></i><i></i></div>
-                  </div>
+                  <button type="button" class="work-demo-btn" id="toggle-sentiment-demo">Try live demo ↓</button>
+                {% endif %}
+                {% if project.project_url %}
+                  <a class="work-ext" href="{{ project.project_url | escape }}" target="_blank" rel="noopener">{{ project.link_label | default: 'View repo' | escape }} ↗</a>
                 {% endif %}
               </div>
-              <div class="project-body">
-                <p class="small-label">{{ project.category | escape }}</p>
-                <h3><a href="{{ project.url | relative_url }}">{{ project.title | escape }}</a></h3>
-                <p class="project-description">{{ project.description | escape }}</p>
-                <ul class="tool-tags" aria-label="Tools used">
-                  {% for tool in project.tools %}<li>{{ tool | escape }}</li>{% endfor %}
-                </ul>
-                <a class="project-link" href="{{ project.project_url | escape }}" aria-label="View project: {{ project.title | escape }}">{{ project.link_label | default: "View project" | escape }} <span aria-hidden="true">↗</span></a>
+            </div>
+
+            <span class="work-index">0{{ forloop.index }}</span>
+          </div>
+
+          {% if project.visual == 'sentiment' %}
+            <div id="sentiment-demo" class="sentiment-demo" hidden>
+              <div class="demo-head">
+                <span>Interactive micro-demo · Lexicon polarity comparison</span>
+                <button type="button" class="demo-close" id="close-sentiment-demo">Close ✕</button>
               </div>
-            </article>
-          {% endfor %}
-        </div>
-      </section>
+              <input id="review-input" class="demo-input" type="text" value="The room was spotless and the staff were wonderfully helpful, though check-in was slow." placeholder="Type a hotel review sentence…" aria-label="Sample hotel review text">
+              <div class="demo-grid">
+                <div class="demo-box">
+                  <div class="demo-box-head">
+                    <span>VADER (intensity-aware)</span>
+                    <strong id="vader-score">+0.62</strong>
+                  </div>
+                  <div class="demo-track"><div id="vader-bar" class="demo-fill demo-fill-primary" style="width:81%"></div></div>
+                  <p id="vader-label" class="demo-note">Positive · weights intensifiers</p>
+                </div>
+                <div class="demo-box">
+                  <div class="demo-box-head">
+                    <span>TextBlob (averaged)</span>
+                    <strong id="blob-score">+0.38</strong>
+                  </div>
+                  <div class="demo-track"><div id="blob-bar" class="demo-fill demo-fill-secondary" style="width:69%"></div></div>
+                  <p id="blob-label" class="demo-note">Mildly Positive · averaged word polarity</p>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </section>
 
-      <section class="learning-section" id="sql-learning" aria-labelledby="learning-heading">
-        <div class="learning-mark" aria-hidden="true">SQL</div>
-        <div class="learning-copy"><p class="eyebrow">Learning in the open</p><h2 id="learning-heading">{{ page.learning.title | escape }}</h2><p>{{ page.learning.description | escape }}</p></div>
-        <a class="button button-outline" href="{{ page.learning.url }}">Explore the hub <span aria-hidden="true">↗</span></a>
-      </section>
-
-      <section class="contact-section" id="contact" aria-labelledby="contact-heading">
-        <div><p class="eyebrow">Contact</p><h2 id="contact-heading">Let’s connect.</h2></div>
-        <div class="contact-links">
-          <a class="contact-email" href="mailto:{{ page.contact.email }}">{{ page.contact.email | escape }} <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="{{ page.contact.linkedin }}">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
+  <!-- Core Toolkit -->
+  <section class="home-section" aria-labelledby="toolkit-heading">
+    <div class="section-bar">
+      <h2 id="toolkit-heading">Toolkit</h2>
+      <span class="section-meta">Daily drivers &amp; next up</span>
+    </div>
+    <div class="three-col-grid">
+      {% for group in page.toolkit %}
+        <div class="info-card">
+          <p class="info-label">{{ group.name | escape }}</p>
+          <p class="info-body">{{ group.items | escape }}</p>
         </div>
-      </section>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Now -->
+  <section class="home-section" aria-labelledby="now-heading">
+    <div class="section-bar">
+      <h2 id="now-heading">Now</h2>
+      <span class="section-meta">{{ page.now_updated | escape }}</span>
+    </div>
+    <div class="three-col-grid">
+      {% for item in page.now %}
+        <div class="info-card">
+          <p class="info-label">{{ item.label | escape }}</p>
+          <p class="info-body">{{ item.text | escape }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Writing & Bookshelf Preview -->
+  <section class="two-col-hub" aria-label="Recent writing and books">
+    <div class="hub-col">
+      <div class="section-bar">
+        <h2>Writing</h2>
+        <a class="section-link" href="{{ '/blog/' | relative_url }}">All →</a>
+      </div>
+      <ul class="hub-list">
+        {% for post in site.posts limit:4 %}
+          <li>
+            <a href="{{ post.url | relative_url }}">
+              <span>{{ post.title | escape }}</span>
+              <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y' }}</time>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="hub-col">
+      <div class="section-bar">
+        <h2>Bookshelf</h2>
+        <a class="section-link" href="{{ '/books/' | relative_url }}">All →</a>
+      </div>
+      <ul class="hub-list">
+        {% assign home_books = site.books | sort: 'title' %}
+        {% for book in home_books limit:4 %}
+          <li>
+            <a href="{{ book.url | relative_url }}">
+              <span>{{ book.title | escape }}</span>
+              {% if book.rating %}<span>★ {{ book.rating }}</span>{% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Closing Contact CTA -->
+  <section class="contact-cta" id="contact" aria-labelledby="contact-heading">
+    <div class="contact-cta-copy">
+      <h2 id="contact-heading">{{ page.contact.heading | escape }}</h2>
+      <p>{{ page.contact.subtext | escape }}</p>
+    </div>
+    <div class="contact-cta-actions">
+      <button type="button" class="btn-primary" data-copy-email="{{ page.contact.email | escape }}">Copy email ⎘</button>
+      <a class="btn-outline" href="{{ page.contact.linkedin | escape }}" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </section>
+</div>
