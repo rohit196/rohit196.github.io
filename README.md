@@ -28,7 +28,7 @@ file. Stop the preview with Ctrl+C in its terminal.
 The local configuration loads the installed theme and writes generated pages to
 `.preview/`. The About page is maintained in `_pages/about.md`; the duplicate
 starter template has been removed. Local dependencies and generated preview files are ignored
-by Git. Existing tracked `_site/` files are left as they are.
+by Git.
 
 ## Reviewing changes
 
