@@ -18,6 +18,7 @@ exclude:
   - .jekyll-cache
   - .sass-cache
   - .vscode
+  - .github
   - vendor
   - node_modules
   - Gemfile

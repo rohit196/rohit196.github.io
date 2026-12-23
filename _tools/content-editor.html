@@ -16,12 +16,8 @@ body{font:16px/1.6 system-ui,sans-serif;color:#202b36;background:#f5f6f8;margin:
 <label for="description">Short description or review</label><textarea id="description" required></textarea>
 <fieldset data-kind="book">
 <label for="author">Book author</label><input id="author">
-<label for="subjects">Subjects (comma separated)</label><input id="subjects" placeholder="Technology, Business"><small>Fiction, History, Philosophy, Psychology, Business, Technology, Biographies.</small>
-<label for="cover">Cover image URL or local path (optional)</label><input id="cover">
-<label for="status">Reading status</label><select id="status"><option value="">Not assigned</option><option value="reading">Currently reading</option><option value="read">Read</option><option value="want-to-read">Want to read</option></select>
 <label for="rating">Rating (optional, 1–5)</label><input id="rating" type="number" min="1" max="5" step="0.1">
-<label for="finished">Completion date (optional)</label><input id="finished" type="date">
-<label for="takeaways">Key takeaways (one per line, up to three)</label><textarea id="takeaways"></textarea>
+<label for="cover">Cover image URL (optional)</label><input id="cover" placeholder="Leave blank for automatic cover">
 </fieldset>
 <fieldset data-kind="project" hidden>
 <label for="category">Category</label><input id="category" value="Data analysis">
@@ -57,7 +53,7 @@ function generate(){
  document.querySelectorAll('[data-kind]').forEach(group=>{group.hidden=group.dataset.kind!==kind;group.disabled=group.hidden;});
  $('author').required=kind==='book';$('url').required=kind==='project';$('date').required=kind==='post';
  const data={published:value('published')==='true',layout:kind==='post'?'portfolio-post':`portfolio-${kind}`,title:value('title'),description:value('description')};
- if(kind==='book')Object.assign(data,{section:'books',book_author:value('author'),cover_image:value('cover')||null,subjects:list('subjects'),status:value('status')||null,rating:value('rating')?Number(value('rating')):null,short_review:value('description'),finished_on:value('finished')||null,favourite:false,key_takeaways:value('takeaways').split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3),highlights:[],purchase_links:[]});
+ if(kind==='book'){Object.assign(data,{section:'books',book_author:value('author'),short_review:value('description')});if(value('rating'))data.rating=Number(value('rating'));if(value('cover'))data.cover_image=value('cover');}
  if(kind==='project')Object.assign(data,{category:value('category'),visual:value('visual'),tools:list('tools'),project_url:value('url'),link_label:'View project',order:Number(value('order'))||3});
  if(kind==='post')Object.assign(data,{section:'blog',excerpt:value('description'),categories:list('categories'),tags:list('tags')});
  const slug=slugify(value('slug')||value('title'))||'untitled';

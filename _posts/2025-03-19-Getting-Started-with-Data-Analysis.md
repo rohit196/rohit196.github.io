@@ -7,9 +7,6 @@ tags:
   - python
   - pandas
   - data analysis
-header:
-  image: /assets/images/posts/data-analysis-python.jpg
-  teaser: /assets/images/posts/data-analysis-python-th.jpg
 excerpt: "A beginner's guide to data analysis using Python and Pandas."
 ---
 

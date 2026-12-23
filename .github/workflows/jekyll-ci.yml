@@ -1,0 +1,48 @@
+name: Jekyll CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install gems
+        run: |
+          bundle lock --add-platform x86_64-linux
+          bundle install --jobs 4 --retry 3
+
+      - name: Build site with strict front matter
+        run: bundle exec jekyll build --config _config.yml,_config.local.yml --strict_front_matter
+
+      - name: Verify key pages and Search Console setup
+        run: |
+          for path in \
+            .preview/index.html \
+            .preview/about/index.html \
+            .preview/blog/index.html \
+            .preview/books/index.html \
+            .preview/contact/index.html \
+            .preview/sitemap.xml \
+            .preview/robots.txt \
+            .preview/google4f8f2038a1614832.html; do
+            test -s "$path" || { echo "Missing or empty: $path"; exit 1; }
+          done
+
+          if grep -q "google4f8f2038a1614832.html" .preview/sitemap.xml; then
+            echo "Error: Google verification file should be excluded from sitemap.xml"
+            exit 1
+          fi

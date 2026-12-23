@@ -12,4 +12,4 @@ For questions about my projects or opportunities to work together, reach me by e
 - **GitHub:** [rohit196](https://github.com/rohit196)
 - **Location:** Toronto, Canada
 
-You can also [explore my selected projects]({{ '/#projects' | relative_url }}) or [download my resume (PDF)]({{ '/assets/files/Rohit-Karmudi-Resume.pdf' | relative_url }}).
+You can also [explore my selected projects]({{ '/#selected-projects' | relative_url }}) or [download my resume (PDF)]({{ '/assets/files/Rohit-Karmudi-Resume.pdf' | relative_url }}).

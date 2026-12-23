@@ -2,6 +2,8 @@
 title: Thinking, Fast and Slow
 excerpt: Nobel Prize winner Daniel Kahneman's groundbreaking work on cognitive biases and decision-making processes.
 layout: portfolio-book
+redirect_from:
+  - /books/thnkinking-fast-slow/
 classes: wide
 toc: false
 author_profile: true
