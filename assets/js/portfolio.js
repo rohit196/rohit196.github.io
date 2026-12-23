@@ -363,17 +363,10 @@
     particles.forEach(p => { p.x = p.tx; p.y = p.ty; });
     window.addEventListener('resize', resize);
 
-    canvas.addEventListener('mousemove', e => {
+    function triggerRipple(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.active = true;
-    });
-    canvas.addEventListener('mouseleave', () => { mouse.active = false; });
-    canvas.addEventListener('click', e => {
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
+      const cx = clientX - rect.left;
+      const cy = clientY - rect.top;
       ripples.push({ x: cx, y: cy, r: 4, alpha: 0.45 });
       particles.forEach(p => {
         const dx = p.x - cx, dy = p.y - cy;
@@ -384,7 +377,35 @@
           p.vy += (dy / dist) * push;
         }
       });
+    }
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
     });
+    canvas.addEventListener('mouseleave', () => { mouse.active = false; });
+    canvas.addEventListener('click', e => triggerRipple(e.clientX, e.clientY));
+
+    canvas.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      if (!t) return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = t.clientX - rect.left;
+      mouse.y = t.clientY - rect.top;
+      mouse.active = true;
+      triggerRipple(t.clientX, t.clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (!t) return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = t.clientX - rect.left;
+      mouse.y = t.clientY - rect.top;
+      mouse.active = true;
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { mouse.active = false; });
 
     function drawFrame() {
       ctx.clearRect(0, 0, W, H);
