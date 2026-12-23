@@ -10,16 +10,12 @@ layout: portfolio-base
   <section class="hero-stage" aria-labelledby="lens-headline">
     <div class="meta-bar">
       <div class="meta-coords">
-        <span>{{ page.coordinates | escape }}</span>
-        <span aria-hidden="true">·</span>
+        <span class="status-dot" aria-hidden="true"></span>
         <span>{{ page.city | escape }}</span>
         <span aria-hidden="true">·</span>
         <span id="toronto-clock" class="clock-readout">--:-- EST</span>
       </div>
-      <span class="meta-status">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Toronto, Canada</span>
-      </span>
+      <span class="meta-geo">{{ page.coordinates | escape }}</span>
     </div>
 
     <div class="stage-card">
