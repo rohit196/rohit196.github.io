@@ -1,0 +1,28 @@
+# Rohit Karmudi
+
+> Research Analyst & Analytics Developer based in Toronto, Canada.
+> Focus: Python, SQL, DuckDB, text analytics (NLP), BI reporting, and practical automation.
+
+## Core Toolkit
+- Data & BI: Python, SQL Server, DuckDB, R, Power BI, Tableau, Power Query
+- Risk & Automation: Fraud & RAS Reporting, Data Validation, Reconciliation, Power Automate
+- Exploring Next: dbt, Apache Airflow, Snowflake, AWS, LLM Evaluation (LangSmith)
+
+## Selected Projects
+- Hotel Review Sentiment Analysis: Comparing VADER and TextBlob sentiment classifications on hotel reviews.
+  URL: https://rohit196.github.io/projects/hotel-review-sentiment-analysis/
+- Reading Highlights to Word Documents: Automated CSV-to-DOCX workflow for exported reading highlights.
+  URL: https://rohit196.github.io/projects/reading-highlights-to-word/
+- SQL Learning Hub & DuckDB Experiments: Database design notes, practice queries, and DuckDB/Python experiments.
+  URL: https://github.com/rohit196/SQL-Learning-Hub
+
+## Sections
+- Portfolio: https://rohit196.github.io/
+- Writing: https://rohit196.github.io/blog/
+- Books: https://rohit196.github.io/books/
+- Résumé (PDF): https://rohit196.github.io/assets/files/Rohit-Karmudi-Resume.pdf
+
+## Contact
+- Email: rohitkarmudi1996@gmail.com
+- GitHub: https://github.com/rohit196
+- LinkedIn: https://www.linkedin.com/in/rohit-karmudi/

@@ -14,21 +14,28 @@
         function applyTheme() {
           const dark = choice === 'dark' || (choice !== 'light' && preference.matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-          document.querySelector('meta[name="theme-color"]').content = dark ? '#16181c' : '#fafafa';
-          document.getElementById('theme-toggle')?.setAttribute('aria-pressed', String(dark));
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = dark ? '#121417' : '#fafafa';
+          const toggle = document.getElementById('theme-toggle');
+          if (toggle) toggle.setAttribute('aria-pressed', String(dark));
+          window.dispatchEvent(new Event('themechange'));
         }
+
+        window.__togglePortfolioTheme = () => {
+          choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          try { localStorage.setItem('portfolio-theme', choice); } catch {}
+          applyTheme();
+        };
 
         applyTheme();
         preference.addEventListener('change', applyTheme);
         document.addEventListener('DOMContentLoaded', () => {
           const toggle = document.getElementById('theme-toggle');
           applyTheme();
-          toggle.hidden = false;
-          toggle.addEventListener('click', () => {
-            choice = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-            try { localStorage.setItem('portfolio-theme', choice); } catch {}
-            applyTheme();
-          });
+          if (toggle) {
+            toggle.hidden = false;
+            toggle.addEventListener('click', window.__togglePortfolioTheme);
+          }
         });
       })();
     </script>
@@ -37,56 +44,100 @@
     {% if page.section == 'books' or page.section == 'blog' %}
       <link rel="stylesheet" href="{{ '/assets/css/reading.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {% endif %}
+    <script src="{{ '/assets/js/portfolio.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
     {% if page.section == 'books' %}
       <script src="{{ '/assets/js/books.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
     {% endif %}
   </head>
-  <body>
+  <body data-baseurl="{{ site.baseurl }}">
     <a class="skip-link" href="#main">Skip to content</a>
+
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href="{{ '/' | relative_url }}" aria-label="Rohit Karmudi, homepage">
-          <img class="brand-mark" src="{{ '/assets/images/github-avatar.png' | relative_url }}" width="48" height="48" alt="">
-          <span>Rohit Karmudi</span>
+          <img class="brand-mark" src="{{ '/assets/images/github-avatar.png' | relative_url }}" width="32" height="32" alt="">
+          <span class="brand-name">Rohit Karmudi</span>
         </a>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><span aria-hidden="true">☾</span><span aria-hidden="true">☀</span></button>
-        <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
-        <nav class="site-nav" id="site-nav" aria-label="Main navigation">
-          {% for link in site.data.navigation.main %}
-            {% assign first_character = link.url | slice: 0 %}
-            {% assign current_link = false %}
-            {% if page.section == 'blog' and link.title == 'Blog' %}{% assign current_link = true %}{% endif %}
-            {% if page.section == 'books' and link.title == 'Books' %}{% assign current_link = true %}{% endif %}
-            <a class="{% if link.title == 'Contact' %}nav-contact{% elsif first_character != '/' %}nav-external{% endif %}"{% if current_link %} aria-current="page"{% endif %}{% if link.format == 'pdf' %} type="application/pdf" aria-label="{{ link.title | escape }} (PDF)"{% endif %} href="{% if first_character == '/' %}{{ link.url | relative_url }}{% else %}{{ link.url }}{% endif %}">{{ link.title | escape }}{% if first_character != '/' %}<span aria-hidden="true">↗</span>{% endif %}</a>
-          {% endfor %}
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>Index</a>
+          <a href="{{ '/blog/' | relative_url }}"{% if page.section == 'blog' %} aria-current="page"{% endif %}>Writing</a>
+          <a href="{{ '/books/' | relative_url }}"{% if page.section == 'books' %} aria-current="page"{% endif %}>Books</a>
+
+          <div class="connect-wrap" id="connect-menu-wrap">
+            <button id="connect-btn" class="connect-btn" type="button" aria-expanded="false" aria-haspopup="menu">
+              <span>Connect</span>
+              <svg id="connect-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="connect-dropdown" class="connect-dropdown" role="menu" hidden>
+              <a role="menuitem" class="connect-item" href="{{ '/assets/files/Rohit-Karmudi-Resume.pdf' | relative_url }}" download="Rohit-Karmudi-Resume.pdf" type="application/pdf">
+                <span class="connect-item-label"><strong>Résumé</strong></span>
+                <span class="connect-item-meta">PDF ↓</span>
+              </a>
+              <button role="menuitem" type="button" class="connect-item" data-copy-email="rohitkarmudi1996@gmail.com">
+                <span class="connect-item-label">Email</span>
+                <span class="connect-item-meta">Copy ⎘</span>
+              </button>
+              <hr class="connect-divider">
+              <a role="menuitem" class="connect-item" href="https://github.com/rohit196" target="_blank" rel="noopener">
+                <span class="connect-item-label">GitHub</span>
+                <span class="connect-item-meta">@rohit196 ↗</span>
+              </a>
+              <a role="menuitem" class="connect-item" href="https://www.linkedin.com/in/rohit-karmudi/" target="_blank" rel="noopener">
+                <span class="connect-item-label">LinkedIn</span>
+                <span class="connect-item-meta">Profile ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light and dark mode" aria-pressed="false" hidden>
+            <span aria-hidden="true">☾</span><span aria-hidden="true">☀</span>
+          </button>
+
+          <button class="icon-btn cmd-trigger" id="cmd-open-btn" type="button" aria-label="Open command palette" title="Command palette (⌘K)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="cmd-kbd" aria-hidden="true">⌘K</span>
+          </button>
         </nav>
       </div>
     </header>
-    <script>
-      const navToggle = document.querySelector('.nav-toggle');
-      const siteNav = document.getElementById('site-nav');
-      navToggle.hidden = false;
-      navToggle.addEventListener('click', () => {
-        navToggle.setAttribute('aria-expanded', navToggle.getAttribute('aria-expanded') === 'false');
-      });
-      document.querySelector('.header-inner').addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && navToggle.offsetWidth && navToggle.getAttribute('aria-expanded') === 'true') {
-          navToggle.focus();
-          navToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-      siteNav.addEventListener('click', (event) => {
-        if (navToggle.offsetWidth && event.target.closest('a')) {
-          navToggle.focus();
-          navToggle.setAttribute('aria-expanded', 'false');
-        }
-      });
-    </script>
 
     <main id="main" class="shell">
       {{ content }}
     </main>
 
-    <footer class="site-footer shell"><p>© {{ site.time | date: '%Y' }} Rohit Karmudi</p><nav class="footer-links" aria-label="Footer navigation"><a href="{{ '/about/' | relative_url }}">About</a><a href="{{ '/contact/' | relative_url }}">Contact</a><a href="#main">Back to top <span aria-hidden="true">↑</span></a></nav></footer>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-brand">
+          <button id="sig-btn" class="sig-btn" type="button" aria-label="Replay handwritten signature" title="Replay signature">
+            <svg class="sig-svg" viewBox="0 0 110 34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="sig-path" d="M8 26 C10 15 12 7 15 6 C21 5 24 11 16 15 C14 16 13 16 12 16 C16 17 20 22 25 25 C29 22 32 18 35 19 C38 20 35 25 32 24 C30 23 33 17 39 17 C41 11 43 7 44 6 C42 15 41 23 41 25 C43 20 47 17 50 19 C52 20 51 24 54 24 C57 24 59 19 61 18 C61 21 62 24 65 24 C69 24 74 14 77 7 C75 15 74 22 78 24 C83 25 90 22 100 20" />
+              <circle cx="62" cy="12" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+          <span>© {{ site.time | date: '%Y' }} · Toronto</span>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="{{ '/about/' | relative_url }}">About</a>
+          <a href="{{ '/contact/' | relative_url }}">Contact</a>
+          <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
+          <button type="button" class="footer-cmd" data-open-cmd>⌘K</button>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Command Palette (Cmd+K / Ctrl+K) -->
+    <div id="cmd-modal" class="cmd-modal" hidden role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-dialog">
+        <div class="cmd-head">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="cmd-input" type="text" placeholder="Jump to page, filter work, or copy email…" autocomplete="off" aria-label="Filter commands">
+          <button type="button" class="cmd-esc" data-close-cmd>ESC</button>
+        </div>
+        <div id="cmd-list" class="cmd-list" role="listbox"></div>
+      </div>
+    </div>
+
+    <div id="portfolio-toast" class="portfolio-toast" role="status" aria-live="polite" hidden></div>
   </body>
 </html>
